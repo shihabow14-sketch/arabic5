@@ -19,9 +19,18 @@
 
   let S = load();
   function load() {
-    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.classes) return s; } catch (e) { }
-    const c = { id: uid(), name: 'الخامس / 1', students: [] };
-    return { v: 1, classes: [c], cur: c.id, pin: '', days: {}, opts: { skipAbsent: true, sound: true } };
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+    if (!s || !s.classes) s = { v: 1, classes: [], cur: null, pin: '', days: {}, opts: { skipAbsent: true, sound: true } };
+    /* الشعب والأسماء المضمّنة في الموقع (js/data/students.js) */
+    (window.STUDENTS || []).forEach(k => {
+      let c = s.classes.find(x => x.name === k.name);
+      if (!c) { const blank = s.classes.find(x => !x.students.length && !(window.STUDENTS || []).some(z => z.name === x.name)); if (blank) { c = blank; c.name = k.name; } else { c = { id: uid(), name: k.name, students: [] }; s.classes.push(c); } }
+      if (!c.students.length) c.students = k.students.map((n, i) => ({ id: uid(), name: n, av: AV[i % AV.length] }));
+    });
+    if (!s.classes.length) s.classes.push({ id: uid(), name: 'شعبة جديدة', students: [] });
+    if (!s.classes.some(c => c.id === s.cur)) s.cur = s.classes[0].id;
+    return s;
   }
   function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
   const cls = () => S.classes.find(c => c.id === S.cur) || S.classes[0];
@@ -111,6 +120,11 @@ textarea.bd-in{width:100%;min-height:220px;line-height:1.8}
 .bd-cert{border:12px double #c9a24a;border-radius:20px;padding:30px;background:linear-gradient(#fffdf3,#fff4d6);text-align:center}
 @media print{body>*:not(#bd-print){display:none!important}#bd-print{display:block!important}}
 #bd-print{display:none}
+.bd-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:980px;margin:auto}
+.bd-pick{border:0;cursor:pointer;border-radius:28px;padding:26px 16px;color:#fff;font-family:Tajawal;display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(160deg,var(--c),#1d2340);box-shadow:0 14px 30px -12px rgba(0,0,0,.6),inset 0 -6px 0 rgba(0,0,0,.25);transition:transform .2s;animation:bdpop .5s cubic-bezier(.3,1.6,.5,1) backwards}
+.bd-pick:nth-child(2){animation-delay:.08s}.bd-pick:nth-child(3){animation-delay:.16s}
+.bd-pick:hover{transform:translateY(-6px) scale(1.03)}
+.bd-pick .ic{font-size:64px;animation:bdfl 2.6s ease-in-out infinite}.bd-pick b{font:400 36px Lalezar}.bd-pick span{font-weight:800;font-size:17px}.bd-pick .sm{font-size:14px;opacity:.9}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   if (!document.querySelector('link[href*="Lalezar"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap'; document.head.appendChild(l); }
@@ -119,28 +133,45 @@ textarea.bd-in{width:100%;min-height:220px;line-height:1.8}
   const fab = document.createElement('button'); fab.id = 'bd-fab'; fab.title = 'السبورة التفاعلية (المعلم)'; fab.innerHTML = '🧑‍🏫';
   const root = document.createElement('div'); root.id = 'bd';
   document.body.append(fab, root);
-  let tab = 'wheel', unlocked = false;
+  let tab = 'wheel', unlocked = false, picking = true;
   fab.onclick = open;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('on') && !$('.bd-modal')) close(); });
   function open() {
     if (S.pin && !unlocked) { const p = prompt('أدخل الرّقمَ السّرّيَّ للسّبورة:'); if (p !== S.pin) { if (p !== null) alert('الرّقمُ غيرُ صحيحٍ'); return; } unlocked = true; }
-    root.classList.add('on'); document.body.style.overflow = 'hidden'; render();
+    root.classList.add('on'); document.body.style.overflow = 'hidden'; picking = S.classes.length > 1; render();
+  }
+  /* شاشة اختيار الشعبة */
+  function vPick() {
+    const t = dkey();
+    root.innerHTML = `
+      <div class="bd-top"><h2>🧑‍🏫 السّبورةُ التّفاعليّةُ</h2><span class="bd-date">📆 ${new Date().toLocaleDateString('ar-OM', { weekday: 'long', day: 'numeric', month: 'long' })}</span><button class="bd-x" title="إغلاق">✕</button></div>
+      <div class="bd-body"><h2 style="text-align:center;color:#fff;font:400 clamp(28px,5vw,44px) Lalezar;margin:20px 0 6px">اخترِ الشّعبةَ 👇</h2>
+      <p style="text-align:center;color:#cfd3ff;margin:0 0 22px">لكلِّ شعبةٍ سبورتُها الخاصّةُ: أسماؤها، عجلتُها، حضورُها ونقاطُها.</p>
+      <div class="bd-picks">${S.classes.map((c, i) => {
+        const d = (S.days[t] || {})[c.id] || {}; const att = d.att || {}; const pr = Object.values(att).filter(v => v === 'p' || v === 'l').length;
+        return `<button class="bd-pick" data-c="${c.id}" style="--c:${COLORS[i % COLORS.length]}"><span class="ic">${['🦁', '🦅', '🐬', '🦉', '🐯', '🦊'][i % 6]}</span><b>${esc(c.name)}</b><span>👥 ${AR(c.students.length)} طالبًا</span>${Object.keys(att).length ? `<span class="sm">✅ حاضر اليوم: ${AR(pr)}</span>` : ''}${(d.picked || []).length ? `<span class="sm">🎯 اختيروا اليوم: ${AR(d.picked.length)}</span>` : ''}</button>`;
+      }).join('')}</div></div>`;
+    $('.bd-x', root).onclick = close;
+    root.querySelectorAll('.bd-pick').forEach(b => b.onclick = () => { S.cur = b.dataset.c; save(); picking = false; beep(700, .08); render(); });
   }
   function close() { root.classList.remove('on'); document.body.style.overflow = ''; }
   window.openBoard = open;
 
   const TABS = [['wheel', '🎡 العجلة'], ['att', '✅ الحضور والغياب'], ['pts', '⭐ النقاط والملاحظات'], ['log', '📅 السجلّ اليوميّ'], ['star', '🏆 نجم الشّهر'], ['groups', '🎲 المجموعات'], ['classes', '👥 الشّعب والطّلاب']];
   function render() {
+    if (picking) return vPick();
     const c = cls();
     const today = new Date().toLocaleDateString('ar-OM', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     root.innerHTML = `
       <div class="bd-top"><h2>🧑‍🏫 السّبورةُ التّفاعليّةُ</h2>
+        <button class="bd-btn w s" id="bd-back" title="اختيار شعبة أخرى">🏫 الشّعب</button>
         <select id="bd-cls">${S.classes.map(x => `<option value="${x.id}" ${x.id === S.cur ? 'selected' : ''}>${esc(x.name)} (${AR(x.students.length)})</option>`).join('')}</select>
         <span class="bd-date">📆 ${today}</span>
         <button class="bd-x" title="إغلاق">✕</button></div>
       <div class="bd-tabs">${TABS.map(([k, t]) => `<button class="bd-tab ${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('')}</div>
       <div class="bd-body" id="bd-body"></div>`;
     $('.bd-x', root).onclick = close;
+    $('#bd-back', root).onclick = () => { picking = true; render(); };
     $('#bd-cls', root).onchange = e => { S.cur = e.target.value; save(); render(); };
     root.querySelectorAll('.bd-tab').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
     const body = $('#bd-body', root);
@@ -149,7 +180,7 @@ textarea.bd-in{width:100%;min-height:220px;line-height:1.8}
   }
   function emptyMsg() {
     return `<div class="bd-card" style="max-width:640px;margin:30px auto;text-align:center"><div style="font-size:80px">👥</div><h2 style="font:400 30px Lalezar">لا توجدُ أسماءُ طلابٍ في هذه الشّعبةِ بعدُ</h2>
-    <p class="bd-muted">استوردْ ملفَّ الطّلابِ (students-grade5.json) أو الصقِ الأسماءَ من تبويبِ «الشّعب والطّلاب».</p>
+    <p class="bd-muted">الصقِ الأسماءَ من تبويبِ «الشّعب والطّلاب».</p>
     <div class="bd-row" style="justify-content:center"><button class="bd-btn y" id="bd-imp0">📂 استيرادُ ملفِّ الطّلابِ</button><button class="bd-btn w" id="bd-go">👥 إدخالُ الأسماءِ يدويًّا</button></div></div>`;
   }
   function bindEmpty(b) { $('#bd-go', b).onclick = () => { tab = 'classes'; render(); }; $('#bd-imp0', b).onclick = importFile; }
@@ -198,9 +229,10 @@ textarea.bd-in{width:100%;min-height:220px;line-height:1.8}
       x.fillStyle = list.length ? COLORS[i % COLORS.length] : '#3a3f63'; x.fill();
       x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.stroke();
       if (list.length) {
-        x.save(); x.rotate(i * a + a / 2); x.textAlign = 'right'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+        const ang = i * a + a / 2, abs = ((ang + rot) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI), flip = abs > Math.PI / 2 && abs < 3 * Math.PI / 2;
+        x.save(); x.rotate(flip ? ang + Math.PI : ang); x.textAlign = flip ? 'left' : 'right'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
         const fs = Math.max(16, Math.min(40, 600 / n)); x.font = `800 ${fs}px Tajawal, sans-serif`;
-        x.fillText(short(list[i].name), R - 24, 0); x.restore();
+        x.fillText(short(list[i].name), flip ? -(R - 24) : R - 24, 0); x.restore();
       }
     }
     x.beginPath(); x.arc(0, 0, R, 0, 2 * Math.PI); x.lineWidth = 16; x.strokeStyle = '#ffd23f'; x.stroke();
