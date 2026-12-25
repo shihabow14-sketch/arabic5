@@ -374,7 +374,7 @@ function card(s){
   ${s?T(462,288,role(s),42,{w:800,c:k,max:170}):T(462,280,'التقييم',34,{c:k})}
   ${s?use(ICONS[s.icon][0],74,146,136,k):`<circle cx="142" cy="214" r="64" fill="none" stroke="${k}" stroke-width="4" stroke-dasharray="10 9"/>`+T(142,224,'رمزك',30,{c:k})}
   <path d="M70 322H262M338 322H530" stroke="${L.fr}" stroke-width="3"/><path d="M300 306l16 16-16 16-16-16z" fill="${L.fr}"/>
-  ${s?N(300,394,s.name,130,478,124,{c:k}):dots(80,520,430,k,5)}
+  ${s?N(300,399,s.name,130,478,102,{c:k}):dots(80,520,430,k,5)}
   <rect x="86" y="470" width="428" height="62" rx="31" fill="${L.pill}"/>
   ${T(300,512,'مهارة خاصة'+(s?': '+(s.special||ROLES[s.role][2]):''),30,{c:L.pt,max:392,a:'middle'})}
   ${SKILLS.map((_,i)=>cell(i)).join('')}
