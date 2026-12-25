@@ -340,7 +340,7 @@ function vm(s,f,w){const k='v'+f+w+s;if(!mc.has(k)){cx2.font=`${w} 100px ${f==='
 function N(x,cy,s,z,width,height,{f='A',w=700,c='currentColor',a='middle',gap=.12,lines=2}={}){
   s=ar(s).trim();const W=s.split(/\s+/),J=(i,j)=>W.slice(i,j).join(' ');let best=null;
   const tryL=L=>{const v=L.map(l=>vm(l,f,w)),off=[0];for(let i=1;i<L.length;i++)off[i]=off[i-1]+v[i-1][1]+v[i][0]+gap;
-    const H=v[0][0]+off.at(-1)+v.at(-1)[1],ws=L.map(l=>tw(l,f,w)),bal=L.length>1?1+.3*Math.min(...ws)/Math.max(...ws):1,zz=Math.min(height/H,...L.map(l=>fsize(l,z,width,f,w)));if(!best||(L.length>best.L.length?zz>best.z*1.12:zz*bal>best.z*best.bal))best={z:zz,bal,L,off,H,up:v[0][0]}};
+    const H=v[0][0]+off.at(-1)+v.at(-1)[1],ws=L.map(l=>tw(l,f,w)),bal=L.length>1?1+.9*Math.min(...ws)/Math.max(...ws):1,zz=Math.min(height/H,...L.map(l=>fsize(l,z,width,f,w)));if(!best||(L.length>best.L.length?zz>best.z*1.12:zz*bal>best.z*best.bal))best={z:zz,bal,L,off,H,up:v[0][0]}};
   tryL([s]);
   if(lines>1)for(let i=1;i<W.length;i++)tryL([J(0,i),J(i)]);
   if(lines>2)for(let i=1;i<W.length-1;i++)for(let j=i+1;j<W.length;j++)tryL([J(0,i),J(i,j),J(j)]);
@@ -391,8 +391,8 @@ const cardBig=s=>[sheet(svg(2100,2970,nest(105,110,1890,2750,600,880,card(s))))]
 /* ═══ ٢ الشهادات (٢٩٧٠×٢١٠٠) ═══ */
 const DES=[['gold','ذهبي فاخر'],['teal','فيروزي حديث'],['navy','كحلي رسمي'],['omani','نقشة عمانية']];
 function signs(cx,dx,y,k,c,date,line=c){
-  const col=(x,a,b)=>T(x,y,a,56*k,{f:'A',c})+(b?T(x,y+86*k,b,60*k,{f:'A',c,max:560*k}):'')+dots(x-250*k,x+250*k,y+190*k,line,5*k);
-  return col(cx+dx,TG('معلم الصف','معلمة الصف'),cls().teacher)+col(cx-dx,TG('مدير المدرسة','مديرة المدرسة'),cls().head)+(date?T(cx,y,'التاريخ',56*k,{f:'A',c})+T(cx,y+86*k,dstr(date),58*k,{f:'A',c,max:520*k}):'');
+  const col=(x,a,b)=>T(x,y,a,56*k,{f:'A',c})+(b?T(x,y+104*k,b,60*k,{f:'A',c,max:560*k}):'')+dots(x-250*k,x+250*k,y+190*k,line,5*k);
+  return col(cx+dx,TG('معلم الصف','معلمة الصف'),cls().teacher)+col(cx-dx,TG('مدير المدرسة','مديرة المدرسة'),cls().head)+(date?T(cx,y,'التاريخ',56*k,{f:'A',c})+T(cx,y+104*k,dstr(date),58*k,{f:'A',c,max:520*k}):'');
 }
 function certBody(s,o,d,p){
   const{cx,W,y0,k,ink,ac,ti,skip}=p,Y=v=>y0+v*k,g=G('للطالب','للطالبة');let h='';
@@ -401,7 +401,7 @@ function certBody(s,o,d,p){
   h+=T(cx,Y(690),TG('يسر معلم الصف أن يتقدم','يسر معلمة الصف أن تتقدم')+' بخالص الشكر والتقدير '+g,80*k,{f:'A',w:400,c:ink,max:W});
   h+=N(cx,Y(903),s.name,400*k,W*.94,325*k,{c:ti,lines:1})+`<path d="M${cx-W*.36} ${Y(1098)}H${cx+W*.36}" stroke="${ac}" stroke-width="${7*k}" stroke-linecap="round"/>`;
   h+=T(cx,Y(1215),'وذلك '+rtext(REASONS,o),88*k,{f:'A',c:ink,max:W});
-  h+=T(cx,Y(1342),(cls().name?cname()+' · ':'')+G('مع تمنياتنا له بدوام التفوق والنجاح','مع تمنياتنا لها بدوام التفوق والنجاح'),62*k,{f:'A',w:400,c:ink,max:W});
+  h+=T(cx,Y(1342),(cls().name?cname()+' – ':'')+G('مع تمنياتنا له بدوام التفوق والنجاح','مع تمنياتنا لها بدوام التفوق والنجاح'),62*k,{f:'A',w:400,c:ink,max:W});
   return h+signs(cx,p.dx||760*k,Y(1460),k,ink,d,ac);
 }
 function cert(s,o){
@@ -488,7 +488,7 @@ function face(s,color){
   <rect x="1666" y="84" width="150" height="524" rx="12" fill="${color}"/><rect x="1666" y="84" width="150" height="524" rx="12" fill="url(#p-stripe)" opacity=".88"/><rect x="1666" y="84" width="150" height="524" rx="12" fill="none" stroke="${color}" stroke-width="7"/>
   <circle cx="1424" cy="346" r="186" fill="${color}"/><circle cx="1424" cy="346" r="166" fill="none" stroke="#FAF6EC" stroke-width="5"/>${s?use(ICONS[s.icon][0],1319,241,210,color==='#D4A64A'?'#33240A':'#F0D08A'):T(1424,362,'رمزك',56,{c:'#FAF6EC'})}
   ${s?N(655,272,s.name,330,1080,320,{c:'#1E2A44'}):dots(150,1160,370,'#5E5A4E',7)}
-  <path d="M155 462H1155" stroke="${k}" stroke-width="5"/>${T(655,558,cname()+(cls().school?' · '+cls().school:''),64,{f:'A',c:k,max:1060})}`,'preserveAspectRatio="none"');
+  <path d="M155 462H1155" stroke="${k}" stroke-width="5"/>${T(655,558,cname()+(cls().school?' – '+cls().school:''),64,{f:'A',c:k,max:1060})}`,'preserveAspectRatio="none"');
 }
 function tentSheets(st,o){
   const all=pad(st,2);
@@ -502,7 +502,7 @@ function starTable(){
   const c=cls(),n=Math.max(c.students.length,1),y0=560,rh=(2690-y0)/n,cw=118,x0=100,nx=x0+10*cw,z=Math.min(rh*.78,98);
   let h=`<path d="M0 0H2100V2970H0z" fill="#fff"/><rect x="100" y="100" width="1900" height="350" rx="34" fill="#0F3B3F"/><rect x="118" y="118" width="1864" height="314" rx="24" fill="none" stroke="#D4A64A" stroke-width="5"/>
   <circle cx="1810" cy="275" r="122" fill="#FAF6EC"/>${logo(1810,275,c.logo?164:220)}${use('i-star',190,175,200,'#D4A64A')}
-  ${T(1040,258,'لوحة نجوم الصف',140,{f:'A',c:'#F0D08A'})}${T(1040,392,cname()+(c.school?' · '+c.school:''),64,{f:'A',c:'#FAF6EC',max:1160})}
+  ${T(1040,258,'لوحة نجوم الصف',140,{f:'A',c:'#F0D08A'})}${T(1040,392,cname()+(c.school?' – '+c.school:''),64,{f:'A',c:'#FAF6EC',max:1160})}
   <rect x="100" y="478" width="1900" height="${y0-478}" fill="#D4A64A"/>${T(1970,536,G('اسم الطالب','اسم الطالبة'),42,{a:'start',c:'#2B1E05',w:800})}`;
   for(let i=0;i<10;i++)h+=T(nx-cw*(i+.5),537,i+1,46,{w:800,c:'#2B1E05'});
   c.students.forEach((s,r)=>{const y=y0+r*rh,cy=y+rh/2,full=s.stars.length>9;
@@ -550,11 +550,11 @@ let page='',pg=0,editing=null,fullW=false,wheelRot=0,spinning=false;
 /* شغل الطباعة لكل خدمة: count + at(i) عشان المعاينة تبقى سريعة */
 function job(id){
   const o=S.o[id],c=cls();
-  if(id==='card'){const p=picked('card');return{n:Math.ceil(p.length/9),make:()=>cardSheets(p),desc:`${countT(p.length)} · ${sheetsT(Math.ceil(p.length/9))}`}}
-  if(id==='cert'){const p=picked('cert'),f=s=>sheet(certSVG(s,o),1);return{land:1,n:p.length,one:i=>f(p[i]),make:()=>p.map(f),desc:`${rlabel(REASONS[o.reason]?.[0]||o.custom||'تقدير')} · ${p.length===1?p[0].name:countT(p.length)}`}}
-  if(id==='coupon'){const k=coup(),p=o.names?picked('coupon'):[];const n=k?Math.max(1,Math.ceil(p.length/10)):0;if(o.names&&!p.length)return{n:0,make:()=>[]};return{n,make:()=>couponSheets(k,p.map(s=>s.name),S.serial,o.date),desc:k?`${ct(k.title)} · ${o.names?countT(p.length):'بدون أسماء'}`:'',used:n*10}}
-  if(id==='star'){const s=stu(o);return{n:1,make:()=>[sheet(starPoster(s,o))],desc:`${s.name} · ${wk(o)}`}}
-  if(id==='tent'){const p=picked('tent');return{n:Math.ceil(p.length/2),make:()=>tentSheets(p,o),desc:`${countT(p.length)} · ${sheetsT(Math.ceil(p.length/2))}`}}
+  if(id==='card'){const p=picked('card');return{n:Math.ceil(p.length/9),make:()=>cardSheets(p),desc:`${countT(p.length)} – ${sheetsT(Math.ceil(p.length/9))}`}}
+  if(id==='cert'){const p=picked('cert'),f=s=>sheet(certSVG(s,o),1);return{land:1,n:p.length,one:i=>f(p[i]),make:()=>p.map(f),desc:`${rlabel(REASONS[o.reason]?.[0]||o.custom||'تقدير')} – ${p.length===1?p[0].name:countT(p.length)}`}}
+  if(id==='coupon'){const k=coup(),p=o.names?picked('coupon'):[];const n=k?Math.max(1,Math.ceil(p.length/10)):0;if(o.names&&!p.length)return{n:0,make:()=>[]};return{n,make:()=>couponSheets(k,p.map(s=>s.name),S.serial,o.date),desc:k?`${ct(k.title)} – ${o.names?countT(p.length):'بدون أسماء'}`:'',used:n*10}}
+  if(id==='star'){const s=stu(o);return{n:1,make:()=>[sheet(starPoster(s,o))],desc:`${s.name} – ${wk(o)}`}}
+  if(id==='tent'){const p=picked('tent');return{n:Math.ceil(p.length/2),make:()=>tentSheets(p,o),desc:`${countT(p.length)} – ${sheetsT(Math.ceil(p.length/2))}`}}
   return{n:1,make:()=>[sheet(svg(2100,2970,starTable()))],desc:countT(c.students.length)};
 }
 const coup=()=>S.coupons.find(c=>c.id===S.o.coupon.id)||S.coupons[0];
@@ -637,9 +637,9 @@ P.menu=()=>{
   const c=first(),b=[...cls().students].sort((a,b)=>avg(b)-avg(a))[0],k=coup()||{title:'كوبون مكافأة',desc:'',color:CC[0],icon:'c-gift'},pr='class="prod" aria-hidden="true"';
   const show={card:cardSVG(b,pr+' style="height:160px"'),cert:certSVG(c,S.o.cert,pr),coupon:couponSVG(k,c.name,S.serial,null,pr),star:svg(1600,900,starBoard(stu(S.o.star),S.o.star),'aria-hidden="true" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"'),
     tent:face(c,'#E26D4F').replace('<svg ','<svg class="prod" aria-hidden="true" '),board:`<svg ${pr} viewBox="0 90 2100 1240" style="background:#fff">${starTable().replace(/ (role|tabindex|data-star|aria-\w+)="[^"]*"/g,'')}</svg>`};
-  return`${bar()}<div class="hero"><div><h1>شو تبغى نطبع لك اليوم؟</h1><p>${esc(cname())} · ${countT(cls().students.length)}${cls().demo?' · هذا صف تجريبي، سجّل صفك من فوق':''}</p><svg class="press" viewBox="0 0 520 250" aria-hidden="true"><use href="#press"/></svg></div></div>
+  return`${bar()}<div class="hero"><div><h1>شو تبغى نطبع لك اليوم؟</h1><p>${esc(cname())} – ${countT(cls().students.length)}${cls().demo?' – هذا صف تجريبي، سجّل صفك من فوق':''}</p><svg class="press" viewBox="0 0 520 250" aria-hidden="true"><use href="#press"/></svg></div></div>
   <main><div class="menu"><div class="svcs">${SVC.map(s=>`<article class="svc"><div class="show" style="background:${s.bg}">${show[s.id]}</div><div class="in"><h2>${ic(s.ic)}${sname(s)}</h2><p>${s.d()}</p><button class="btn teal" data-a="go" data-v="${s.id}" aria-label="ادخل ${sname(s)}">ادخل</button></div></article>`).join('')}</div>
-  <aside class="rcpt"><h2>آخر الطلبات</h2>${S.orders.slice(0,7).map(o=>svc(o.svc)?`<button data-a="go" data-v="${o.svc}">${ic('u-print')}<span><b>${sname(svc(o.svc))}</b>${esc(o.desc)}<small style="display:block">${esc(o.cls)} · ${ago(o.t)}</small></span></button>`:'').join('')||'<p class="none">ما طبعت شي للحين. أول طلب يطلع هني.</p>'}</aside></div></main>`;
+  <aside class="rcpt"><h2>آخر الطلبات</h2>${S.orders.slice(0,7).map(o=>svc(o.svc)?`<button data-a="go" data-v="${o.svc}">${ic('u-print')}<span><b>${sname(svc(o.svc))}</b>${esc(o.desc)}<small style="display:block">${esc(o.cls)} – ${ago(o.t)}</small></span></button>`:'').join('')||'<p class="none">ما طبعت شي للحين. أول طلب يطلع هني.</p>'}</aside></div></main>`;
 };
 
 /* تسجيل الصف */
@@ -712,7 +712,7 @@ function render(){
   const f=document.activeElement?.id;
   $('#app').innerHTML=P[page]();if(svc(page))view();if(page==='class')count();
   if(f)document.getElementById(f)?.focus({preventScroll:true});
-  document.title=(svc(page)?sname(svc(page))+' · ':'')+'مطبعة المعلم';
+  document.title=(svc(page)?sname(svc(page))+' – ':'')+'مطبعة المعلم';
 }
 function go(p){if(location.hash.slice(1)===p)route();else location.hash=p}
 function route(){
@@ -786,7 +786,7 @@ const A={
   go:v=>go(v),
   enter(){const d=$('#door');if(d.classList.contains('open'))return;d.classList.add('open');snd.bell();const nx=S.visited?'menu':'class';S.visited=true;save();setTimeout(()=>go(nx),calm()?200:1900)},
   sound(){S.sound=!S.sound;save();render();if(S.sound)snd.star();if(page==='coupon')turn(wheelRot)},
-  print:()=>doPrint(page), big(){const s=stu(S.o.card);doPrint('card',{n:1,make:()=>cardBig(s),desc:`${s.name} · بحجم الورقة`})},
+  print:()=>doPrint(page), big(){const s=stu(S.o.card);doPrint('card',{n:1,make:()=>cardBig(s),desc:`${s.name} – بحجم الورقة`})},
   pg(v){pg+=+v;const i=$('#mini')||$('#view');i.innerHTML=pv(page);i.querySelector(`[data-a=pg][data-v="${v}"]`)?.focus({preventScroll:true})},
   selmode(v){cls().sel[page]=v==='all'?null:cls().sel[page]||(page==='cert'||page==='card'?[first().id]:[]);pg=0;both()},
   tog(v){const x=cls().sel[page];cls().sel[page]=x.includes(v)?x.filter(i=>i!==v):[...x,v];pg=0;both()},
